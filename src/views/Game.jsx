@@ -24,69 +24,59 @@ export default function Game() {
                     setRobot({ row: r, col: c, facing });
                 }
                 break;
-            
             case "PLACE_WALL":
                 const [wRow, wCol] = args.map(Number);
                 if ( wRow >= 1 && wRow <= 5 && wCol >= 1 && wCol <= 5 && (!robot || robot.row !== wRow || robot.col !== wCol) && !walls.some((w) => w.row === wRow && w.col === wCol)) {
                     setWalls([...walls, {row: wRow, col: wCol }]);
                 }
                 break;
-
             case "MOVE":
                 if (!robot) return;
                 let { row: mr, col: mc, facing: mf } = robot;
                 let newRow = mr;
                 let newCol = mc;
-
                 switch (mf) {
-                    case "NORTH":
-                        newRow = mr === 5 ? 1 : mr + 1;
-                        break;
-                    case "SOUTH":
-                        newRow = mr === 1 ? 5 : mr - 1;
-                        break;
-                    case "EAST":
-                        newCol = mc === 5 ? 1 : mc + 1;
-                        break;
-                    case "WEST":
-                        newCol = mc === 1 ? 5 : mc - 1;
-                        break;
+                    case "NORTH": newRow = mr === 5 ? 1 : mr + 1; break;
+                    case "SOUTH": newRow = mr === 1 ? 5 : mr - 1; break;
+                    case "EAST": newCol = mc === 5 ? 1 : mc + 1; break;
+                    case "WEST": newCol = mc === 1 ? 5 : mc - 1; break;
                 }
-
                 if (!walls.some((w) => w.row === newRow && w.col === newCol)) {
                     setRobot({ row: newRow, col: newCol, facing: mf });
                 }
                 break;
-
-                case "LEFT":
-                    if (!robot) return;
-                    setRobot({...robot, facing: DIRECTIONS[(DIRECTIONS.indexOf(robot.facing) + 3) % 4],
-                    });
-                    break;
-
-                case "RIGHT":
-                    if (!robot) return;
-                    setRobot({...robot, facing: DIRECTIONS[(DIRECTIONS.indexOf(robot.facing) + 1) % 4],
-                    });
-                    break;
-                
-                case "REPORT":
-                    if (robot) {
-                        setReport(`${robot.row},${robot.col},${robot.facing}`);
-                    }
-                    break;
+            case "LEFT":
+                if (!robot) return;
+                setRobot({...robot, facing: DIRECTIONS[(DIRECTIONS.indexOf(robot.facing) + 3) % 4]});
+                break;
+            case "RIGHT":
+                if (!robot) return;
+                setRobot({...robot, facing: DIRECTIONS[(DIRECTIONS.indexOf(robot.facing) + 1) % 4]});
+                break;
+            case "REPORT":
+                if (robot) setReport(`${robot.row},${robot.col},${robot.facing}`);
+                break;
         }
     };
 
     return (
-        <div style={{ textAlign: "center", padding: "20px" }}>
-            <h1>Juego del robot</h1>
-            <p>Usa los comandos: PLACE_ROBOT, PLACE_WALL, MOVE, LEFT, RIGHT, REPORT</p>
+        <div className="min-h-screen bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-slate-50 to-slate-200 py-8 px-4 flex flex-col items-center">
+            
+            <div className="bg-white rounded-full py-3 px-10 shadow-lg border-4 border-gray-200 mb-6">
+                <h1 className="text-3xl font-extrabold text-gray-600 tracking-wider">Juego del Robot</h1>
+            </div>
 
-            <Board robot={robot} walls={walls} />
-            <CommandInput onCommand={handleCommand} />
-            <RobotReport report={report} />
+            <div className="bg-blue-50 text-blue-800 px-6 py-3 rounded-2xl shadow-md border-2 border-blue-200 text-sm font-bold mb-4 text-center max-w-xl">
+                Comandos: PLACE_ROBOT R,C,F | PLACE_WALL R,C | MOVE | LEFT | RIGHT | REPORT
+            </div>
+
+            <div className="w-full max-w-3xl relative">
+                <Board robot={robot} walls={walls} />
+                <div className="bg-white p-6 rounded-[30px] shadow-xl border-4 border-gray-100 mt-[-40px] pt-12 relative z-0">
+                    <CommandInput onCommand={handleCommand} />
+                    <RobotReport report={report} />
+                </div>
+            </div>
         </div>
     );
 }
-
